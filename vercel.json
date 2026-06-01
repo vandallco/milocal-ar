@@ -3,20 +3,8 @@
   "framework": "nextjs",
   "crons": [
     {
-      "path": "/api/cron/process-whatsapp-queue",
-      "schedule": "* * * * *"
-    },
-    {
-      "path": "/api/cron/process-offer-queue",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/cron/cleanup-whatsapp-queue",
-      "schedule": "0 3 * * *"
-    },
-    {
       "path": "/api/cron/main",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 4 * * *"
     }
   ]
 }
