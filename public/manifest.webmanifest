@@ -1,0 +1,36 @@
+{
+  "name": "MiLocal.Ar — B2B Marketplace",
+  "short_name": "MiLocal",
+  "description": "Plataforma ultrarrápida de abastecimiento B2B para kioscos, despensas y mayoristas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#00275B",
+  "orientation": "any",
+  "scope": "/",
+  "lang": "es",
+  "categories": ["business", "shopping"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Pedidos",
+      "short_name": "Pedidos",
+      "url": "/minorista/pedidos",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Catálogo",
+      "short_name": "Catálogo",
+      "url": "/minorista",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

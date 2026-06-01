@@ -1,0 +1,2196 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model UserProfile {
+  id                 String   @id @default(uuid())
+  role               Role     @default(MINORISTA)
+  storeName          String
+  whatsappNumber     String   @unique
+  password           String?
+  city               String
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  cuit               String?
+  subscriptionActive Boolean  @default(true)
+  loyaltyPoints      Int      @default(0)
+  loyaltyTier        String   @default("BRONCE") // BRONCE, PLATA, ORO
+  pointsMultiplier   Decimal  @default(1.00) @db.Decimal(3, 2)
+  reputationScore    Int      @default(100)
+  trustLevel         String   @default("REGULAR") // NEW, REGULAR, TRUSTED, VIP, PREMIUM
+  isPremium          Boolean  @default(false)
+  lastActivityAt     DateTime?
+  mfaEnabled         Boolean  @default(false)
+  mfaSecret          String?
+  mfaRecoveryCodes   Json?
+
+  isWaitlisted            Boolean               @default(false)
+  address                 String?
+  latitude                Float?
+  longitude               Float?
+  storefrontImageUrl      String?
+  mpSubscriptionId        String?
+  subscriptionType        String?
+  cityId                  String?
+  provinceId              String?
+  defaultDeliveryRadius   Int?
+  offersDelivery          Boolean               @default(false)
+  deliveryCost            Decimal?              @db.Decimal(10, 2)
+  targetRoles             Role[]                @default([MINORISTA])
+  metadata                Json?
+  verificationNotes       String?
+  verificationStatus      VerificationStatus    @default(PENDING)
+  apartment               String?
+  block                   String?
+  street                  String?
+  streetNumber            String?
+  hasQualityCertification Boolean               @default(false)
+  industrialArea          String?
+  legalName               String?
+  activityLogs            ActivityLog[]
+  auditLogs               AuditLog[]            @relation("UserAuditLogs")
+  analytics               AnalyticsEvent[]
+  claims                  Claim[]               @relation("Claims")
+  claimsReceived          Claim[]               @relation("ClaimsReceived")
+  coupons                 Coupon[]
+  couponUsages            CouponUsage[]
+  customers               Customer[]
+  reportedDisputes        Dispute[]             @relation("Reported")
+  filedDisputes           Dispute[]             @relation("Reporter")
+  factoryBuyerOrders      FactoryOrder[]        @relation("FactoryBuyerOrders")
+  factoryOrders           FactoryOrder[]        @relation("FactoryOrders")
+  factoryReviewsReceived  FactoryReview[]       @relation("FactoryReviewsReceived")
+  factoryReviewsSent      FactoryReview[]       @relation("FactoryReviewsSent")
+  flashDeals              FlashDeal[]
+  inventory               Inventory[]
+  issuedInvoices          Invoice[]             @relation("IssuedInvoices")
+  receivedInvoices        Invoice[]             @relation("ReceivedInvoices")
+  manufacturedProducts    MasterProduct[]       @relation("FactoryProducts")
+  sentMessages            Message[]             @relation("SentMessages")
+  notifications           Notification[]        @relation("UserNotifications")
+  buyerTransactions       Transaction[]         @relation("BuyerTransactions")
+  vendorTransactions      Transaction[]         @relation("VendorTransactions")
+  penalties               Penalty[]             @relation("UserPenalties")
+  chatInfractions         ChatInfraction[]      @relation("UserChatInfractions")
+  notificationConfig      NotificationConfig?
+  retailerOrders          Order[]               @relation("RetailerOrders")
+  wholesaleOrders         Order[]               @relation("WholesaleOrders")
+  priceLists              PriceList[]
+  reminders               Reminder[]
+  retailSales             RetailSale[]
+  retailStock             RetailStock[]
+  returns                 ReturnRequest[]       @relation("Returns")
+  returnsReceived         ReturnRequest[]       @relation("ReturnsReceived")
+  reviewsReceived         Review[]              @relation("Reviewed")
+  reviewsSent             Review[]              @relation("Reviewer")
+  cityRelation            City?                 @relation(fields: [cityId], references: [id])
+  province                Province?             @relation(fields: [provinceId], references: [id])
+  wallet                  Wallet?
+  asClientOf              WholesalerClient[]    @relation("ClientOfWholesalers")
+  wholesalerClients       WholesalerClient[]    @relation("WholesalerClients")
+  integrations            ExternalIntegration[]
+  integrationKeys         IntegrationKey[]
+  purchaseOrders          PurchaseOrder[]       @relation("PurchaseOrdersBuyer")
+  supplierPOs             PurchaseOrder[]       @relation("PurchaseOrdersSupplier")
+  conversations           Conversation[]        @relation("UserConversations")
+  targetCities            City[]                @relation("UserTargetCities")
+  targetProvinces         Province[]            @relation("UserTargetProvinces")
+
+  referralCode String?       @unique
+  referredById String?
+  referredBy   UserProfile?  @relation("Referrals", fields: [referredById], references: [id])
+  referrals    UserProfile[] @relation("Referrals")
+
+  isBanned         Boolean       @default(false)
+  bannedAt         DateTime?
+  bannedReason     String?
+  suspendedUntil   DateTime?
+  visibilityFactor Decimal       @default(1.00) @db.Decimal(3, 2)
+  rawMaterials     RawMaterial[] @relation("FactoryMaterials")
+
+  email             String?  @unique
+  emailVerified     Boolean  @default(false)
+  slug              String?  @unique
+  rubro             String?
+  rubrosSecundarios String[]
+  description       String?
+  bio               String?
+  totalSales        Int      @default(0)
+  totalTransactions Int      @default(0)
+  avgDeliveryHours  Float?
+  avgRating         Float    @default(0)
+  avgRatingCount    Int      @default(0)
+
+  // Recurring Orders (FEATURE-03)
+  recurringPurchases    RecurringOrder[]        @relation("RetailerRecurring")
+  recurringSales        RecurringOrder[]        @relation("WholesalerRecurring")
+  wholesalerOffers      Offer[]                 @relation("WholesalerOffers")
+  factoryOffersNew      FactoryOffer[]          @relation("FactoryOffersNew")
+  orderChatMessages     OrderChatMessage[]
+  preSaleChatsAsBuyer   PreSaleChat[]         @relation("BuyerPreSaleChats")
+  preSaleChatsAsSeller  PreSaleChat[]         @relation("SellerPreSaleChats")
+  preSaleChatMessages   PreSaleChatMessage[]
+  warehouses            Warehouse[]
+  shippingZones         ShippingZone[]
+  followers             Follow[]                @relation("Followers")
+  following             Follow[]                @relation("Following")
+  favorites             Favorite[]
+  pointsLedger          PointsLedger[]
+  suppliedProducts      MasterProduct[]         @relation("ProductSupplier")
+  addresses             UserAddress[]
+  PushToken             PushToken[]
+  NewsPost              NewsPost[]
+  NewsLike              NewsLike[]
+  PremiumSubscription   PremiumSubscription?
+  FraudAlert            FraudAlert[]
+  TrustScore            TrustScore?
+  Promotion             Promotion[]
+  dealReservations      DealReservation[]     @relation("RetailerReservations")
+  creditTransactions      CreditTransaction[]
+  creditPurchases         CreditPurchase[]    @relation("UserPurchases")
+  creditPurchasesApproved CreditPurchase[]    @relation("ApprovedPurchases")
+  deliveryZones           DeliveryZone[]
+  userLocations           UserLocation[]
+  locationLogs            LocationLog[]
+  countryId               Int?
+  country                 Country?            @relation(fields: [countryId], references: [id])
+
+  mayoristaPage           MayoristaPage?
+  followedPages           PageFollower[]
+
+  @@index([role])
+  @@index([provinceId])
+  @@index([cityId])
+  @@index([slug])
+  @@index([referralCode])
+  @@index([storeName])
+  @@index([isActive])
+  @@map("user_profiles")
+}
+
+model MasterProduct {
+  id                   String             @id @default(uuid())
+  sku                  String             @unique
+  name                 String
+  brand                String
+  categoryId           String
+  factoryCostPrice     Decimal?           @db.Decimal(10, 2)
+  suggestedRetailPrice Decimal?           @db.Decimal(10, 2)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  factoryId            String?
+  allowedRoles         Role[]             @default([MINORISTA, MAYORISTA])
+  minimumOrderQty      Int                @default(1)
+  barCode              String?
+  contentNet           Float?
+  images               String[]
+  tags                 String[]
+  unitOfMeasure        String?
+  unitsPerBulk         Int?               @default(1)
+  factoryStock         Int                @default(0)
+  recurringOrders      RecurringOrder[]
+  bulkPrice            Decimal?           @db.Decimal(10, 2)
+  bulkQuantity         Int?
+  deliveryDays         Int                @default(3)
+  description          String?
+  isActive             Boolean            @default(true)
+  isPriceStale         Boolean            @default(false)
+  priceStaleSince      DateTime?
+  lowStockAlert        Int?
+  maxOrderQty          Int?
+  minOrderQty          Int                @default(1)
+  stockQty             Int                @default(0)
+  deletedAt            DateTime?
+  stockType            ProductStockType   @default(IN_STOCK)
+  productionDays       Int?
+  visibility           ProductVisibility  @default(ALL)
+  costPrice            Decimal?           @default(0) @db.Decimal(10, 2)
+  supplierId           String?
+  supplierType         SupplierType?
+  dropshipEnabled      Boolean            @default(false)
+  dropshipSupplierId   String?
+  reorderPoint         Int?               @default(0)
+  reorderQty           Int?
+  analytics            AnalyticsEvent[]
+  factoryOrderItems    FactoryOrderItem[]
+  flashDeals           FlashDeal[]
+  inventory            Inventory[]
+  category             Category           @relation(fields: [categoryId], references: [id])
+  factory              UserProfile?       @relation("FactoryProducts", fields: [factoryId], references: [id])
+  retailSaleItems      RetailSaleItem[]
+  orderItems           OrderItem[]
+  priceListItems       PriceListItem[]
+  tierPrices           ProductTierPrice[]
+  reviews              Review[]
+  retailStock          RetailStock[]
+  ReturnRequest        ReturnRequest[]
+  shares               ProductShare[]
+  productionBatches    ProductionBatch[]
+  ivaRate              Decimal?           @default(21.00) @db.Decimal(5, 2)
+  wholesalerOffers     Offer[]            @relation("ProductOffers")
+  factoryOffersNew     FactoryOffer[]     @relation("ProductFactoryOffers")
+  supplier             UserProfile?       @relation("ProductSupplier", fields: [supplierId], references: [id])
+  favorites            Favorite[]
+  preSaleChats         PreSaleChat[]
+
+  @@index([factoryId])
+  @@index([categoryId])
+  @@index([supplierId])
+  @@index([name])
+  @@index([brand])
+  @@index([isActive])
+  @@index([categoryId, isActive])
+  @@map("master_products")
+}
+
+model ProductionBatch {
+  id            String           @id @default(uuid())
+  batchNumber   String           @unique
+  orderId       String?
+  productId     String
+  quantity      Int
+  status        ProductionStatus @default(PENDING)
+  startDate     DateTime?
+  endDate       DateTime?
+  notes         String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  purchaseOrder PurchaseOrder?   @relation(fields: [orderId], references: [id])
+  product       MasterProduct    @relation(fields: [productId], references: [id])
+
+  @@map("production_batches")
+}
+
+model RawMaterial {
+  id        String       @id @default(uuid())
+  name      String
+  unit      String
+  stock     Float        @default(0)
+  minStock  Float
+  unitCost  Decimal      @db.Decimal(12, 2)
+  supplier  String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  factoryId String?
+  factory   UserProfile? @relation("FactoryMaterials", fields: [factoryId], references: [id])
+
+  @@map("raw_materials")
+}
+
+model Category {
+  id        String          @id @default(uuid())
+  name      String
+  slug      String?         @unique
+  parentId  String?
+  parent    Category?       @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[]      @relation("CategoryTree")
+  icon      String?
+  sortOrder Int             @default(0)
+  deletedAt DateTime?
+  products  MasterProduct[]
+  Promotion Promotion[]
+  adSlots   AdSlot[]
+
+  @@index([parentId])
+  @@index([sortOrder])
+  @@map("categories")
+}
+
+model PriceList {
+  id          String          @id @default(uuid())
+  userId      String
+  tierName    String
+  name        String?
+  description String?
+  isDefault   Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  inventory   Inventory[]
+  wholesaler  UserProfile     @relation(fields: [userId], references: [id])
+  items       PriceListItem[]
+
+  @@map("price_lists")
+}
+
+model Inventory {
+  id              String        @id @default(uuid())
+  productId       String
+  priceListId     String
+  wholesalerId    String
+  wholesalePrice  Decimal       @db.Decimal(10, 2)
+  unitPrice       Decimal?      @db.Decimal(10, 2)
+  bulkPrice       Decimal?      @db.Decimal(10, 2)
+  bulkQty         Int?          @default(1)
+  stockQty        Int           @default(0)
+  minStock        Int           @default(0)
+  reorderPoint    Int           @default(10)
+  version         Int           @default(0) // NUEVO - para optimistic locking
+
+  averageCost     Decimal?      @db.Decimal(10, 2)
+  deliveryRadius  Int?
+  targetRoles     Role[]
+  priceList       PriceList     @relation(fields: [priceListId], references: [id])
+  product         MasterProduct @relation(fields: [productId], references: [id])
+  wholesaler      UserProfile   @relation(fields: [wholesalerId], references: [id])
+  isSponsored     Boolean       @default(false)
+  sponsoredUntil  DateTime?
+  isFlash         Boolean       @default(false)
+  flashEndsAt     DateTime?
+  targetCities    City[]        @relation("InventoryTargetCities")
+  targetProvinces Province[]    @relation("InventoryTargetProvinces")
+
+  @@unique([productId, priceListId])
+  @@index([wholesalerId, stockQty])
+  @@index([productId])
+  @@map("inventory")
+}
+
+model Wallet {
+  id           String           @id @default(uuid())
+  wholesalerId String           @unique
+  balanceArg   Decimal          @default(0.00) @db.Decimal(12, 2)
+  updatedAt    DateTime         @updatedAt
+  user         UserProfile      @relation(fields: [wholesalerId], references: [id])
+  movements    WalletMovement[]
+
+  @@map("wallets")
+}
+
+model Order {
+  id                     String          @id @default(uuid())
+  retailerId             String
+  wholesalerId           String?
+  status                 OrderStatus     @default(PENDING)
+  totalAmount            Decimal         @db.Decimal(12, 2)
+  platformCpaFee         Decimal         @default(0.005) @db.Decimal(10, 4)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  isFlash                Boolean         @default(false)
+  isPaid                 Boolean         @default(false)
+  deliveryType           DeliveryType    @default(RETIRO)
+  paymentMethod          String          @default("EFECTIVO")
+  paymentStatus          String?         @default("PENDING") // PENDING, SENADO, PARTIAL, PAID, FAILED
+  notes                  String?         @db.Text
+  deliveryCost           Decimal?        @db.Decimal(10, 2)
+  couponCode             String?
+  integrityHash          String?
+  couponId               String?
+  discountAmount         Decimal         @default(0) @db.Decimal(12, 2)
+  deletedAt              DateTime?
+  Claim                  Claim[]
+  conversations          Conversation[]  @relation("OrderConversations")
+  couponUsages           CouponUsage[]
+  invoice                Invoice?
+  messages               Message[]
+  coupon                 Coupon?         @relation(fields: [couponId], references: [id])
+  retailer               UserProfile     @relation("RetailerOrders", fields: [retailerId], references: [id])
+  wholesaler             UserProfile?    @relation("WholesaleOrders", fields: [wholesalerId], references: [id])
+  offerId                String?
+  offer                  Offer?          @relation(fields: [offerId], references: [id])
+  items                  OrderItem[]
+  ReturnRequest          ReturnRequest[]
+  reviews                Review[]
+  orderChat              OrderChat?
+  transaction            Transaction?
+  recurringOrder         RecurringOrder? @relation(fields: [recurringOrderId], references: [id])
+  recurringOrderId       String?
+  parentOrderId          String?
+  isSubOrder             Boolean         @default(false)
+  parentOrder            Order?          @relation("SubOrders", fields: [parentOrderId], references: [id])
+  subOrders              Order[]         @relation("SubOrders")
+  platformFeeTransferred Boolean         @default(false)
+  dealReservation        DealReservation?
+
+  // Mercado Pago & Lifecycle fields (Fase 12)
+  mpPreferenceId         String?
+  mpPaymentId            String?
+  mpPaymentStatus        String?
+  paidAt                 DateTime?
+  confirmedAt            DateTime?
+  inTransitAt            DateTime?
+  deliveredAt            DateTime?
+  cancelledAt            DateTime?
+  cancelledBy            String?
+  cancelReason           String?         @db.Text
+
+  @@index([parentOrderId])
+  @@index([isSubOrder])
+  @@index([retailerId, status])
+  @@index([retailerId, offerId, status])
+  @@index([wholesalerId, status, createdAt])
+  @@index([createdAt])
+  @@index([paymentStatus])
+  @@index([isPaid])
+  @@index([mpPaymentId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String        @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  unitPrice Decimal       @db.Decimal(10, 2)
+  createdAt DateTime      @default(now())
+  order     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   MasterProduct @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model FlashDeal {
+  id              String        @id @default(uuid())
+  wholesalerId    String
+  productId       String
+  promoPrice      Decimal       @db.Decimal(10, 2)
+  stockLimit      Int
+  startsAt        DateTime
+  expiresAt       DateTime
+  createdAt       DateTime      @default(now())
+  deliveryRadius  Int?
+  deliveryCost    Decimal?      @db.Decimal(10, 2)
+  targetRoles     Role[]
+  isPremium       Boolean       @default(false)
+  isAutomated     Boolean       @default(false)
+  displayPriority Int           @default(0)
+  isActive        Boolean       @default(true)
+  version         Int           @default(0) // NUEVO - para optimistic locking
+  product         MasterProduct @relation(fields: [productId], references: [id])
+  wholesaler      UserProfile   @relation(fields: [wholesalerId], references: [id])
+  targetCities    City[]        @relation("FlashDealTargetCities")
+  targetProvinces Province[]    @relation("FlashDealTargetProvinces")
+  adSlot          AdSlot?
+  reservations    DealReservation[]
+
+  @@index([wholesalerId])
+  @@index([expiresAt])
+  @@map("flash_deals")
+}
+
+model Dispute {
+  id            String       @id @default(uuid())
+  transactionId String?
+  transaction   Transaction? @relation("TransactionDisputes", fields: [transactionId], references: [id])
+
+  reporterId String
+  reportedId String
+  orderId    String?
+
+  openedBy TransactionRole?
+  openedAt DateTime         @default(now())
+
+  reason String? @db.VarChar(500) // Antiguo campo 'reason'
+  status String  @default("OPEN") // OPEN, UNDER_REVIEW, RESOLVED, AUTO_CLOSED
+
+  buyerEvidence  Json? // Fotos, capturas, notas del comprador
+  vendorEvidence Json? // Fotos, remito, stock diario del vendor
+  resolution     String? // Descripcion de la resolucion
+  winner         TransactionRole?
+  penaltyApplied Boolean          @default(false)
+  penaltyAmount  Decimal?         @db.Decimal(18, 2)
+
+  resolvedAt     DateTime?
+  autoResolvedAt DateTime?
+
+  proofImageUrl String? // Antiguo campo 'proofImageUrl'
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reported UserProfile @relation("Reported", fields: [reportedId], references: [id])
+  reporter UserProfile @relation("Reporter", fields: [reporterId], references: [id])
+
+  @@index([transactionId])
+  @@index([status])
+  @@map("disputes")
+}
+
+model Transaction {
+  id      String @id @default(cuid())
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  status         TransactionStatus  @default(SENADO)
+  previousStatus TransactionStatus?
+
+  buyerId  String
+  buyer    UserProfile @relation("BuyerTransactions", fields: [buyerId], references: [id])
+  vendorId String
+  vendor   UserProfile @relation("VendorTransactions", fields: [vendorId], references: [id])
+
+  totalAmount     Decimal @db.Decimal(18, 2)
+  platformFee     Decimal @db.Decimal(18, 2)
+  platformFeeRate Decimal @default(0.0050) @db.Decimal(5, 4)
+
+  senaAmount  Decimal?  @db.Decimal(18, 2)
+  senaPaidAt  DateTime?
+  saldoAmount Decimal?  @db.Decimal(18, 2)
+
+  mpPaymentId    String? @unique
+  mpPreferenceId String?
+
+  checkinBuyerTimestamp  DateTime?
+  checkinBuyerLat        Decimal?  @db.Decimal(10, 8)
+  checkinBuyerLng        Decimal?  @db.Decimal(11, 8)
+  checkinVendorTimestamp DateTime?
+  checkinVendorLat       Decimal?  @db.Decimal(10, 8)
+  checkinVendorLng       Decimal?  @db.Decimal(11, 8)
+  qrCode                 String?
+  qrScannedAt            DateTime?
+  qrExpiresAt            DateTime?
+
+  confirmedByBuyer   Boolean   @default(false)
+  confirmedByVendor  Boolean   @default(false)
+  problemReported    Boolean   @default(false)
+  problemDescription String?
+  problemReportedAt  DateTime?
+
+  autoAcceptDeadline DateTime?
+
+  disputeOpenedAt   DateTime?
+  disputeResolvedAt DateTime?
+  disputeWinner     TransactionRole?
+  disputeResolution String?
+
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  cancelledBy        TransactionRole?
+
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  platformFeeTransferred Boolean  @default(false)
+
+  disputes Dispute[] @relation("TransactionDisputes")
+
+  @@index([orderId])
+  @@index([buyerId])
+  @@index([vendorId])
+  @@index([status])
+  @@map("transactions")
+}
+
+model Penalty {
+  id            String      @id @default(cuid())
+  userId        String
+  user          UserProfile @relation("UserPenalties", fields: [userId], references: [id])
+  transactionId String?
+
+  type     String // "BUYER_CANCEL", "VENDOR_NO_STOCK", "VENDOR_NO_SHOW", "DISPUTE_LOST", "PAYMENT_REVERSAL"
+  severity String // "WARNING", "STRIKE_1", "STRIKE_2", "STRIKE_3", "BAN"
+
+  description String
+  strikeCount Int    @default(1)
+
+  penaltyAmount Decimal? @db.Decimal(18, 2)
+  penaltyPaid   Boolean  @default(false)
+
+  suspensionEnds   DateTime?
+  isBanned         Boolean   @default(false)
+  visibilityFactor Decimal?  @db.Decimal(3, 2) // 0.00 a 1.00
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([severity])
+  @@index([createdAt])
+  @@map("penalties")
+}
+
+enum TransactionStatus {
+  PENDING
+  ACCEPTED
+  DELIVERED
+  CANCELLED
+  SENADO
+  EN_CAMINO
+  EN_LOCAL
+  COMPLETADO
+  DISPUTED
+}
+
+enum TransactionRole {
+  VENDOR
+  COMPRADOR
+  PLATAFORMA
+}
+
+model Conversation {
+  id              String           @id @default(uuid())
+  orderId         String?
+  purchaseOrderId String?
+  type            ConversationType @default(GENERAL)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  order           Order?           @relation("OrderConversations", fields: [orderId], references: [id])
+  purchaseOrder   PurchaseOrder?   @relation("POConversations", fields: [purchaseOrderId], references: [id])
+  messages        Message[]
+  participants    UserProfile[]    @relation("UserConversations")
+
+  @@index([orderId])
+  @@index([purchaseOrderId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String        @id @default(uuid())
+  orderId        String?
+  senderId       String
+  content        String
+  createdAt      DateTime      @default(now())
+  conversationId String?
+  isRead         Boolean       @default(false)
+  metadata       Json?
+  type           MessageType   @default(TEXT)
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  order          Order?        @relation(fields: [orderId], references: [id])
+  sender         UserProfile   @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([conversationId])
+  @@index([orderId])
+  @@index([senderId])
+  @@index([isRead])
+  @@map("messages")
+}
+
+model RetailStock {
+  id           String        @id @default(uuid())
+  retailerId   String
+  productId    String
+  currentStock Int           @default(0)
+  minStock     Int           @default(5)
+  localPrice   Decimal       @db.Decimal(10, 2)
+  averageCost  Decimal?      @db.Decimal(10, 2)
+  updatedAt    DateTime      @updatedAt
+  product      MasterProduct @relation(fields: [productId], references: [id])
+  retailer     UserProfile   @relation(fields: [retailerId], references: [id])
+
+  @@unique([retailerId, productId])
+  @@map("retail_stock")
+}
+
+model RetailSale {
+  customerId  String?
+  id          String           @id @default(uuid())
+  retailerId  String
+  totalAmount Decimal          @db.Decimal(12, 2)
+  totalProfit Decimal          @db.Decimal(12, 2)
+  createdAt   DateTime         @default(now())
+  customer    Customer?        @relation(fields: [customerId], references: [id])
+  retailer    UserProfile      @relation(fields: [retailerId], references: [id])
+  items       RetailSaleItem[]
+
+  @@index([retailerId])
+  @@index([createdAt])
+  @@map("retail_sales")
+}
+
+model RetailSaleItem {
+  id        String        @id @default(uuid())
+  saleId    String
+  productId String
+  quantity  Int
+  unitPrice Decimal       @db.Decimal(10, 2)
+  unitCost  Decimal?      @db.Decimal(10, 2)
+  product   MasterProduct @relation(fields: [productId], references: [id])
+  sale      RetailSale    @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("retail_sale_items")
+}
+
+model AuditNote {
+  id         String   @id @default(uuid())
+  authorName String
+  section    String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@map("audit_notes")
+}
+
+model Province {
+  id                   String                @id @default(uuid())
+  name                 String                @unique
+  maxRadiusKm          Int?
+  active               Boolean               @default(false)
+  announcement         String?               @db.Text
+  analytics            AnalyticsEvent[]
+  cities               City[]
+  users                UserProfile[]
+  newsPosts            NewsPost[]
+  registrationAttempts RegistrationAttempt[]
+  targetOfFlash        FlashDeal[]           @relation("FlashDealTargetProvinces")
+  targetOfInventory    Inventory[]           @relation("InventoryTargetProvinces")
+  targetOfUsers        UserProfile[]         @relation("UserTargetProvinces")
+  Promotion            Promotion[]
+
+  @@map("provinces")
+}
+
+model RegistrationAttempt {
+  id         String   @id @default(uuid())
+  email      String
+  provinceId String
+  role       Role
+  reason     String
+  createdAt  DateTime @default(now())
+  province   Province @relation(fields: [provinceId], references: [id])
+
+  @@map("registration_attempts")
+}
+
+model City {
+  id                String           @id @default(uuid())
+  name              String
+  provinceId        String
+  active            Boolean          @default(false)
+  type              CityType         @default(SATELLITE)
+  population        Int?             @default(0)
+  latitude          Float?
+  longitude         Float?
+  announcement      String?          @db.Text
+  maxRadiusKm       Int?             @default(65)
+  analytics         AnalyticsEvent[]
+  province          Province         @relation(fields: [provinceId], references: [id])
+  users             UserProfile[]
+  targetOfFlash     FlashDeal[]      @relation("FlashDealTargetCities")
+  targetOfInventory Inventory[]      @relation("InventoryTargetCities")
+  targetOfUsers     UserProfile[]    @relation("UserTargetCities")
+  countryId         Int?
+  country           Country?         @relation(fields: [countryId], references: [id])
+  searchRadiusKm    Int              @default(40)
+  deliveryZones     DeliveryZone[]
+  locations         UserLocation[]
+  locationLogs      LocationLog[]
+  nearbyCities      NearbyCity[]     @relation("MainCity")
+  nearbyAsNearby    NearbyCity[]     @relation("NearbyCity")
+  @@unique([name, provinceId])
+  @@map("cities")
+}
+
+enum CityType {
+  CAPITAL
+  HUB_50K
+  SATELLITE
+}
+
+model AnalyticsEvent {
+  id              String         @id @default(uuid())
+  eventType       String
+  entityType      String?
+  entityId        String?
+  userId          String?
+  userRole        Role?
+  provinceId      String?
+  cityId          String?
+  createdAt       DateTime       @default(now())
+  metadata        Json?
+  city            City?          @relation(fields: [cityId], references: [id])
+  province        Province?      @relation(fields: [provinceId], references: [id])
+  user            UserProfile?   @relation(fields: [userId], references: [id])
+  product         MasterProduct? @relation(fields: [entityId], references: [id], map: "Analytics_Product_FK")
+  mayoristaPageId Int?
+  mayoristaPage   MayoristaPage? @relation(fields: [mayoristaPageId], references: [id])
+
+  @@map("analytics_events")
+}
+
+model FactoryOrder {
+  id          String             @id @default(uuid())
+  factoryId   String
+  buyerId     String
+  status      FactoryOrderStatus @default(PENDING)
+  totalAmount Decimal            @db.Decimal(12, 2)
+  isPaid      Boolean            @default(false)
+  notes       String?
+  paymentType String             @default("CONTADO")
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  buyer       UserProfile        @relation("FactoryBuyerOrders", fields: [buyerId], references: [id])
+  factory     UserProfile        @relation("FactoryOrders", fields: [factoryId], references: [id])
+  items       FactoryOrderItem[]
+  review      FactoryReview?
+
+  @@index([factoryId, status])
+  @@index([buyerId, status])
+  @@map("factory_orders")
+}
+
+model FactoryOrderItem {
+  id             String        @id @default(uuid())
+  factoryOrderId String
+  productId      String
+  productName    String
+  quantity       Int
+  unitPrice      Decimal       @db.Decimal(10, 2)
+  createdAt      DateTime      @default(now())
+  factoryOrder   FactoryOrder  @relation(fields: [factoryOrderId], references: [id], onDelete: Cascade)
+  product        MasterProduct @relation(fields: [productId], references: [id])
+
+  @@map("factory_order_items")
+}
+
+model Review {
+  id             String      @id @default(uuid())
+  orderId        String
+  reviewerId     String
+  reviewedId     String
+  rating         Int
+  ratingProduct  Int?
+  ratingCourier  Int?
+  comment        String?
+  deliveryOnTime Boolean     @default(true)
+  conditionOk    Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  reviewed       UserProfile @relation("Reviewed", fields: [reviewedId], references: [id])
+  reviewer       UserProfile @relation("Reviewer", fields: [reviewerId], references: [id])
+  productId      String?
+  product        MasterProduct? @relation(fields: [productId], references: [id])
+
+  @@unique([orderId, reviewerId])
+  @@map("reviews")
+}
+
+model FactoryReview {
+  id             String       @id @default(uuid())
+  factoryOrderId String       @unique
+  reviewerId     String
+  reviewedId     String
+  rating         Int
+  comment        String?
+  deliveryOnTime Boolean      @default(true)
+  conditionOk    Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  factoryOrder   FactoryOrder @relation(fields: [factoryOrderId], references: [id], onDelete: Cascade)
+  reviewed       UserProfile  @relation("FactoryReviewsReceived", fields: [reviewedId], references: [id])
+  reviewer       UserProfile  @relation("FactoryReviewsSent", fields: [reviewerId], references: [id])
+
+  @@unique([factoryOrderId, reviewerId])
+  @@index([reviewedId, createdAt])
+  @@map("factory_reviews")
+}
+
+model SystemError {
+  id        String   @id @default(uuid())
+  message   String
+  stack     String?
+  path      String?
+  severity  String   @default("ERROR")
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("system_errors")
+}
+
+model WalletMovement {
+  id            String             @id @default(uuid())
+  walletId      String
+  type          WalletMovementType
+  amount        Decimal            @db.Decimal(12, 2)
+  description   String
+  referenceId   String?
+  balanceBefore Decimal            @db.Decimal(12, 2)
+  balanceAfter  Decimal            @db.Decimal(12, 2)
+  createdAt     DateTime           @default(now())
+  wallet        Wallet             @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+  @@map("wallet_movements")
+}
+
+model Invoice {
+  id              String        @id @default(uuid())
+  orderId         String        @unique
+  issuerId        String
+  receiverId      String
+  invoiceType     InvoiceType
+  number          Int
+  pointOfSale     Int           @default(1)
+  issuedAt        DateTime      @default(now())
+  netAmount       Decimal       @db.Decimal(12, 2)
+  ivaAmount       Decimal       @default(0) @db.Decimal(12, 2)
+  iibbAmount      Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount     Decimal       @db.Decimal(12, 2)
+  cuitIssuer      String?
+  cuitReceiver    String?
+  cae             String?
+  caeExpiration   DateTime?
+  status          InvoiceStatus @default(PENDING)
+  pdfUrl          String?
+  afipProcessedAt DateTime?
+  simulated       Boolean       @default(false)
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  issuer          UserProfile   @relation("IssuedInvoices", fields: [issuerId], references: [id])
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  receiver        UserProfile   @relation("ReceivedInvoices", fields: [receiverId], references: [id])
+  items           InvoiceItem[]
+
+  @@unique([issuerId, invoiceType, pointOfSale, number])
+  @@index([issuerId, issuedAt])
+  @@index([receiverId, issuedAt])
+  @@index([receiverId, status])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id        String  @id @default(uuid())
+  invoiceId String
+  productId String?
+  name      String
+  description String?
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+  ivaRate   Decimal @default(21.00) @db.Decimal(5, 2)
+  subtotal  Decimal @db.Decimal(12, 2)
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Coupon {
+  id             String        @id @default(uuid())
+  code           String        @unique
+  description    String?
+  wholesalerId   String?
+  type           CouponType
+  value          Decimal       @db.Decimal(10, 2)
+  minOrderAmount Decimal?      @db.Decimal(12, 2)
+  maxDiscount    Decimal?      @db.Decimal(12, 2)
+  maxUsesTotal   Int?
+  usedCount      Int           @default(0)
+  maxUsesPerUser Int?
+  startsAt       DateTime
+  expiresAt      DateTime
+  isActive       Boolean       @default(true)
+  targetRoles    Role[]        @default([])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  wholesaler     UserProfile?  @relation(fields: [wholesalerId], references: [id])
+  usages         CouponUsage[]
+  orders         Order[]
+
+  @@map("coupons")
+}
+
+model CouponUsage {
+  id             String      @id @default(uuid())
+  couponId       String
+  orderId        String
+  userId         String
+  discountAmount Decimal     @db.Decimal(12, 2)
+  createdAt      DateTime    @default(now())
+  coupon         Coupon      @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user           UserProfile @relation(fields: [userId], references: [id])
+
+  @@unique([couponId, orderId])
+  @@map("coupon_usages")
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String
+  type        NotificationType
+  title       String
+  message     String
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  actionUrl   String?
+  metadata    Json?
+  voiceText   String?
+  priority    String           @default("LOW")
+  actionType  String?
+  actionData  Json?
+  channel     String           @default("PUSH")
+  icon        String?          // Lucide icon name
+  sentVia     String           @default("in_app") // in_app | whatsapp | push
+  createdAt   DateTime         @default(now())
+  actionLabel String?
+  user        UserProfile      @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id        String      @id @default(uuid())
+  userId    String
+  userRole  Role
+  action    String
+  entity    String?
+  entityId  String?
+  details   String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime    @default(now())
+  user      UserProfile @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userRole])
+  @@index([action, createdAt])
+  @@index([entity])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model NotificationConfig {
+  id                   String      @id @default(uuid())
+  userId               String      @unique
+  role                 Role
+  pushMorning          String      @default("08:00")
+  pushEvening          String      @default("17:00")
+  pushEnabled          Boolean     @default(true)
+  dndStart             String      @default("22:00")
+  dndEnd               String      @default("07:00")
+  voiceEnabled         Boolean     @default(true)
+  voiceMutedNight      Boolean     @default(true)
+  maxNotificationsDay  Int         @default(5)
+  maxNotificationsHour Int         @default(2)
+  user                 UserProfile @relation(fields: [userId], references: [id])
+
+  @@map("notification_configs")
+}
+
+model ReturnRequest {
+  id           String        @id @default(uuid())
+  orderId      String
+  productId    String
+  quantity     Int
+  reason       String
+  description  String?
+  photos       String[]
+  status       String        @default("PENDING")
+  supplierId   String
+  retailerId   String
+  responseTxt  String?
+  creditAmount Decimal?      @db.Decimal(10, 2)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      MasterProduct @relation(fields: [productId], references: [id])
+  retailer     UserProfile   @relation("Returns", fields: [retailerId], references: [id])
+  supplier     UserProfile   @relation("ReturnsReceived", fields: [supplierId], references: [id])
+
+  @@index([status])
+  @@map("return_requests")
+}
+
+model Claim {
+  id          String      @id @default(uuid())
+  type        String
+  orderId     String?
+  description String
+  status      String      @default("PENDING")
+  messages    Json[]
+  supplierId  String
+  retailerId  String
+  priority    String      @default("MEDIUM")
+  resolution  String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  order       Order?      @relation(fields: [orderId], references: [id])
+  retailer    UserProfile @relation("Claims", fields: [retailerId], references: [id])
+  supplier    UserProfile @relation("ClaimsReceived", fields: [supplierId], references: [id])
+
+  @@index([status])
+  @@map("claims")
+}
+
+model Reminder {
+  id         String      @id @default(uuid())
+  retailerId String
+  product    String
+  quantity   Int?
+  supplierId String?
+  frequency  String
+  dayOfWeek  String?
+  time       String      @default("10:00")
+  isActive   Boolean     @default(true)
+  lastSentAt DateTime?
+  createdAt  DateTime    @default(now())
+  retailer   UserProfile @relation(fields: [retailerId], references: [id])
+
+  @@map("reminders")
+}
+
+model Customer {
+  id         String       @id @default(uuid())
+  retailerId String
+  name       String
+  phone      String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  retailer   UserProfile  @relation(fields: [retailerId], references: [id])
+  purchases  RetailSale[]
+
+  @@map("customers")
+}
+
+model WholesalerClient {
+  id         String       @id @default(uuid())
+  userId     String
+  clientId   String?
+  name       String
+  city       String?
+  phone      String?
+  notes      String?
+  isProspect Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  client     UserProfile? @relation("ClientOfWholesalers", fields: [clientId], references: [id])
+  wholesaler UserProfile  @relation("WholesalerClients", fields: [userId], references: [id])
+
+  @@unique([userId, clientId])
+  @@map("wholesaler_clients")
+}
+
+model PriceListItem {
+  id          String        @id @default(uuid())
+  priceListId String
+  productId   String
+  unitPrice   Decimal       @db.Decimal(10, 2)
+  bulkPrice   Decimal?      @db.Decimal(10, 2)
+  bulkQty     Int?
+  discountPct Decimal?      @db.Decimal(5, 2)
+  minQty      Int?
+  priceList   PriceList     @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+  product     MasterProduct @relation(fields: [productId], references: [id])
+
+  @@unique([priceListId, productId])
+  @@map("price_list_items")
+}
+
+model PurchaseOrder {
+  id                String              @id @default(uuid())
+  poNumber          String              @unique
+  buyerId           String
+  supplierId        String
+  status            PurchaseOrderStatus @default(DRAFT)
+  items             Json
+  totalAmount       Decimal             @db.Decimal(12, 2)
+  notes             String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  conversations     Conversation[]      @relation("POConversations")
+  productionBatches ProductionBatch[]
+  buyer             UserProfile         @relation("PurchaseOrdersBuyer", fields: [buyerId], references: [id])
+  supplier          UserProfile         @relation("PurchaseOrdersSupplier", fields: [supplierId], references: [id])
+
+  @@map("purchase_orders")
+}
+
+model SystemConfig {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  type      String   @default("STRING")
+  updatedAt DateTime @updatedAt
+
+  @@map("system_configs")
+}
+
+model ExternalIntegration {
+  id            String      @id @default(uuid())
+  userId        String
+  platform      String
+  apiKey        String?
+  webhookUrl    String?
+  webhookSecret String?
+  isActive      Boolean     @default(true)
+  lastSyncAt    DateTime?
+  config        Json?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  apiSecret     String?
+  displayName   String?
+  lastSyncError String?
+  storeUrl      String?
+  syncEnabled   Boolean     @default(true)
+  user          UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("external_integrations")
+}
+
+model IntegrationKey {
+  id        String       @id @default(uuid())
+  label     String
+  key       String       @unique
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  userId    String?
+  user      UserProfile? @relation(fields: [userId], references: [id])
+
+  @@map("integration_keys")
+}
+
+model ReferralCode {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  code      String     @unique
+  createdAt DateTime   @default(now())
+  referrals Referral[]
+
+  @@map("referral_codes")
+}
+
+model Referral {
+  id           String       @id @default(uuid())
+  referrerCode String
+  referredId   String       @unique
+  status       String       @default("COMPLETED")
+  rewardType   String       @default("POINTS")
+  rewardValue  Int          @default(0)
+  createdAt    DateTime     @default(now())
+  completedAt  DateTime?
+  code         ReferralCode @relation(fields: [referrerCode], references: [code])
+
+  @@map("referrals")
+}
+
+model OrderChat {
+  id          String             @id @default(uuid())
+  orderId     String             @unique
+  status      String             @default("OPEN")
+  openedAt    DateTime           @default(now())
+  closedAt    DateTime?
+  closeReason String?
+  messages    OrderChatMessage[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  order       Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_chats")
+}
+
+model OrderChatMessage {
+  id        String      @id @default(uuid())
+  chatId    String
+  senderId  String
+  content   String
+  type      String      @default("TEXT")
+  imageUrl  String?
+  readAt    DateTime?
+  isRead    Boolean   @default(false)
+  createdAt DateTime    @default(now())
+  chat      OrderChat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender    UserProfile @relation(fields: [senderId], references: [id])
+
+  @@index([chatId])
+  @@index([senderId])
+  @@map("order_chat_messages")
+}
+
+model PreSaleChat {
+  id           String               @id @default(uuid())
+  productId    String
+  buyerId      String
+  sellerId     String
+  messageCount Int                  @default(0)
+  status       String               @default("OPEN")
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  messages     PreSaleChatMessage[]
+  product      MasterProduct        @relation(fields: [productId], references: [id])
+  buyer        UserProfile          @relation("BuyerPreSaleChats", fields: [buyerId], references: [id])
+  seller       UserProfile          @relation("SellerPreSaleChats", fields: [sellerId], references: [id])
+
+  @@unique([productId, buyerId, sellerId])
+  @@map("pre_sale_chats")
+}
+
+model PreSaleChatMessage {
+  id        String      @id @default(uuid())
+  chatId    String
+  senderId  String
+  content   String      @db.Text
+  createdAt DateTime    @default(now())
+  chat      PreSaleChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender    UserProfile @relation(fields: [senderId], references: [id])
+
+  @@map("pre_sale_chat_messages")
+}
+
+
+model PushToken {
+  id        String      @id @default(uuid())
+  userId    String
+  token     String      @unique
+  device    String      @default("web")
+  createdAt DateTime    @default(now())
+  user      UserProfile @relation(fields: [userId], references: [id])
+
+  @@map("push_tokens")
+}
+
+model ProductShare {
+  id        String        @id @default(uuid())
+  productId String
+  userId    String?
+  platform  String
+  clicks    Int           @default(0)
+  createdAt DateTime      @default(now())
+  product   MasterProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_shares")
+}
+
+model Alert {
+  id          String    @id @default(uuid())
+  userId      String
+  type        String
+  productId   String?
+  categoryId  String?
+  sellerId    String?
+  conditions  Json?
+  active      Boolean   @default(true)
+  triggered   Boolean   @default(false)
+  triggeredAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+  @@map("alerts")
+}
+
+model NewsPost {
+  id         String      @id @default(uuid())
+  provinceId String
+  authorId   String
+  type       String
+  title      String
+  content    String
+  imageUrl   String?
+  linkUrl    String?
+  priority   Int         @default(0)
+  active     Boolean     @default(true)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  likeCount  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  province   Province    @relation(fields: [provinceId], references: [id])
+  author     UserProfile @relation(fields: [authorId], references: [id])
+  NewsLike   NewsLike[]
+
+  @@index([provinceId, active])
+  @@map("news_posts")
+}
+
+model NewsLike {
+  id        String      @id @default(uuid())
+  postId    String
+  userId    String
+  createdAt DateTime    @default(now())
+  post      NewsPost    @relation(fields: [postId], references: [id])
+  user      UserProfile @relation(fields: [userId], references: [id])
+
+  @@unique([postId, userId])
+  @@map("news_likes")
+}
+
+
+model PremiumSubscription {
+  id        String           @id @default(uuid())
+  userId    String           @unique
+  plan      String           @default("FREE")
+  startedAt DateTime         @default(now())
+  expiresAt DateTime?
+  autoRenew Boolean          @default(true)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  user      UserProfile      @relation(fields: [userId], references: [id])
+
+  @@map("premium_subscriptions")
+}
+
+model FraudAlert {
+  id          String         @id @default(uuid())
+  userId      String
+  type        String
+  severity    FraudRiskLevel @default(MEDIUM)
+  description String
+  metadata    Json?
+  status      String         @default("PENDING")
+  reviewedBy  String?
+  reviewedAt  DateTime?
+  resolution  String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  user        UserProfile    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status, severity])
+  @@map("fraud_alerts")
+}
+
+model TrustScore {
+  id         String      @id @default(uuid())
+  userId     String      @unique
+  score      Int         @default(100)
+  factors    Json
+  lastCalcAt DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  user       UserProfile @relation(fields: [userId], references: [id])
+
+  @@map("trust_scores")
+}
+
+
+
+
+model RecurringOrder {
+  id              String    @id @default(uuid())
+  retailerId      String
+  wholesalerId    String
+  productId       String
+  quantity        Int
+  frequencyDays   Int       @default(7) // Frecuencia en días
+  lastExecutedAt  DateTime?
+  nextExecutionAt DateTime
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+
+  retailer   UserProfile   @relation("RetailerRecurring", fields: [retailerId], references: [id])
+  wholesaler UserProfile   @relation("WholesalerRecurring", fields: [wholesalerId], references: [id])
+  product    MasterProduct @relation(fields: [productId], references: [id])
+  orders     Order[]
+
+  @@index([retailerId])
+  @@index([nextExecutionAt])
+  @@map("recurring_orders")
+}
+
+enum ProductionStatus {
+  PENDING
+  IN_PROGRESS
+  QUALITY_CHECK
+  COMPLETED
+  CANCELLED
+}
+
+enum MessageType {
+  TEXT
+  PRICE_OFFER
+  SYSTEM
+}
+
+enum ConversationType {
+  GENERAL
+  ORDER_SUPPORT
+  NEGOTIATION
+}
+
+enum InvoiceType {
+  FACTURA_A
+  FACTURA_B
+  FACTURA_C
+  NOTA_CREDITO_A
+  NOTA_CREDITO_B
+  NOTA_DEBITO_A
+  NOTA_DEBITO_B
+}
+
+enum InvoiceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum WalletMovementType {
+  TOPUP
+  ORDER_PAYMENT
+  ORDER_REFUND
+  WITHDRAWAL
+  FEE
+  ADJUSTMENT
+}
+
+enum Role {
+  ADMIN
+  FABRICA
+  MAYORISTA
+  MINORISTA
+}
+
+enum DeliveryType {
+  DOMICILIO
+  RETIRO
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  DELIVERED
+  CANCELLED
+  SENADO // Seña pagada, esperando aceptación
+  EN_CAMINO // Comprador en tránsito
+  EN_LOCAL // En local del vendedor
+  COMPLETADO // Entrega confirmada por ambos
+  DISPUTED // Pedido en disputa
+  pending_minorista
+  pending_mayorista
+  confirmed
+  rejected
+  rated
+
+  // Nuevos estados de la Fase 12
+  PENDING_PAYMENT
+  PAYMENT_PROCESSING
+  PAID
+  CONFIRMED
+  IN_TRANSIT
+  PAYMENT_FAILED
+  REFUND_REQUESTED
+  REFUNDED
+}
+
+enum FactoryOrderStatus {
+  PENDING
+  ACCEPTED
+  IN_PRODUCTION
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum CouponType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+}
+
+enum NotificationType {
+  ORDER_CREATED
+  ORDER_ACCEPTED
+  ORDER_DELIVERED
+  ORDER_CANCELLED
+  NEW_MESSAGE
+  NEW_REVIEW
+  FLASH_DEAL_ACTIVE
+  PAYMENT_RECEIVED
+  DISPUTE_OPENED
+  OFFER_EXPIRING
+  PRICE_DROP
+  LOW_STOCK_SUPPLIER
+  INVOICE_DUE
+  NEW_SUPPLIER
+  RESTOCK_SUGGESTION
+  WEEKLY_SUMMARY
+  PAYMENT_CONFIRMED
+  SYSTEM
+  
+  // Phase 3 Notification Types
+  nueva_reserva
+  nueva_consulta
+  stock_bajo
+  creditos_bajos
+  tope_diario
+  oferta_confirmada
+  reserva_completada
+  reserva_confirmada
+  nuevas_ofertas
+  flash_disponible
+  recordatorio_reserva
+  nuevo_mayorista
+  compra_pendiente
+  
+  NUEVO_SEGUIDOR
+  NUEVO_PRODUCTO
+  VISITA_PAGINA
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SENT
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  RECEIVED
+  CANCELLED
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum FraudRiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+
+// === MODELOS NUEVOS (v3.0) ===
+
+model ChatInfraction {
+  id             String      @id @default(uuid())
+  userId         String
+  conversationId String?
+  infractionType String // PHONE_SHARING, EMAIL_SHARING, WHATSAPP_SHARING, INSTAGRAM_SHARING, INDIRECT_CONTACT
+  evidence       String      @db.Text
+  detectedBy     String      @default("regex")
+  createdAt      DateTime    @default(now())
+  user           UserProfile @relation("UserChatInfractions", fields: [userId], references: [id])
+
+  @@map("chat_infractions")
+}
+
+
+
+model Offer {
+  id             String  @id @default(uuid())
+  wholesalerId   String
+  productId      String
+  wholesalePrice Decimal @db.Decimal(10, 2)
+  stockQty       Int     @default(0)
+
+  // Geosegmentación v8.0
+  reachType       String  @default("RADIUS") // "RADIUS" | "PROVINCE" | "BOTH"
+  reachRadiusKm   Int? // null si reachType != RADIUS
+  reachProvinceId String? // null si reachType != PROVINCE
+  originLat       Float
+  originLng       Float
+  estimatedReach  Int? // Cantidad estimada de minoristas alcanzados
+
+  isActive  Boolean  @default(true)
+  version   Int      @default(0) // NUEVO - para optimistic locking
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Canales y atributos Fases 1 & 2
+  channels                 String[]  @default(["app_todas"]) // "app_todas", "app_cercania", "whatsapp"
+  featuredEnabled          Boolean   @default(false)
+  flashDealEnabled         Boolean   @default(false)
+  flashDealPrice           Decimal?  @db.Decimal(10, 2)
+  flashDealStartAt         DateTime?
+  flashDealDurationMinutes Int?      @default(120)
+
+  wholesaler UserProfile   @relation("WholesalerOffers", fields: [wholesalerId], references: [id])
+  product    MasterProduct @relation("ProductOffers", fields: [productId], references: [id])
+  orders     Order[]
+
+  isFeatured      Boolean        @default(false) @map("is_featured")
+  featuredAt      DateTime?
+  mayoristaPageId Int?
+  mayoristaPage   MayoristaPage? @relation(fields: [mayoristaPageId], references: [id])
+
+  @@index([wholesalerId])
+  @@index([productId])
+  @@map("offers")
+}
+
+model FactoryOffer {
+  id           String  @id @default(uuid())
+  factoryId    String
+  productId    String
+  factoryPrice Decimal @db.Decimal(10, 2)
+  stockQty     Int     @default(0)
+
+  // Geosegmentación v8.0
+  reachType      String @default("ALL") // "ALL" | "SELECTED_PROVINCES" | "SELECTED_CITIES"
+  reachProvinces Json? // ["buenos_aires", "cordoba"]
+  reachCities    Json? // ["cordoba_capital", "rio_cuarto"]
+  estimatedReach Int?
+  reachDetails   Json? // Detalle analítico por región
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  factory UserProfile   @relation("FactoryOffersNew", fields: [factoryId], references: [id])
+  product MasterProduct @relation("ProductFactoryOffers", fields: [productId], references: [id])
+
+  @@index([factoryId])
+  @@index([productId])
+  @@map("factory_offers")
+}
+
+// =============================================
+// NUEVOS MODELOS — FASE 1
+// =============================================
+
+model ProductTierPrice {
+  id        String        @id @default(uuid())
+  productId String
+  product   MasterProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  buyerRole Role
+  minQty    Int
+  maxQty    Int?
+  price     Decimal       @db.Decimal(10, 2)
+  createdAt DateTime      @default(now())
+
+  @@unique([productId, buyerRole, minQty])
+  @@index([productId])
+  @@index([buyerRole])
+  @@map("product_tier_prices")
+}
+
+model Warehouse {
+  id         String      @id @default(uuid())
+  name       String
+  address    String
+  city       String
+  province   String
+  postalCode String?
+  latitude   Float?
+  longitude  Float?
+  isActive   Boolean     @default(true)
+  ownerId    String
+  owner      UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([ownerId])
+  @@map("warehouses")
+}
+
+model Follow {
+  id         String      @id @default(uuid())
+  followerId String
+  follower   UserProfile @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  followedId String
+  followed   UserProfile @relation("Followers", fields: [followedId], references: [id], onDelete: Cascade)
+  createdAt  DateTime    @default(now())
+
+  @@unique([followerId, followedId])
+  @@index([followerId])
+  @@index([followedId])
+  @@map("follows")
+}
+
+model Favorite {
+  id        String        @id @default(uuid())
+  userId    String
+  user      UserProfile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   MasterProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+  @@map("favorites")
+}
+
+model ShippingZone {
+  id        String      @id @default(uuid())
+  sellerId  String
+  seller    UserProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  name      String
+  provinces String[]
+  price     Decimal     @db.Decimal(10, 2)
+  freeFrom  Decimal?    @db.Decimal(12, 2)
+  isActive  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  @@index([sellerId])
+  @@map("shipping_zones")
+}
+
+model UserAddress {
+  id         String      @id @default(uuid())
+  userId     String
+  user       UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String?
+  street     String
+  number     String
+  apartment  String?
+  block      String?
+  city       String
+  province   String
+  postalCode String
+  latitude   Float?
+  longitude  Float?
+  isDefault  Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+
+  @@index([userId])
+  @@map("user_addresses")
+}
+
+model PointsLedger {
+  id          String             @id @default(uuid())
+  userId      String
+  user        UserProfile        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points      Int
+  status      PointsLedgerStatus @default(ACTIVE)
+  reason      String
+  referenceId String?
+  createdAt   DateTime           @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("points_ledger")
+}
+
+enum PointsLedgerStatus {
+  ACTIVE
+  EXPIRED
+  SPENT
+}
+
+model Promotion {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  discountPct Decimal?    @db.Decimal(5, 2)
+  discountAmt Decimal?    @db.Decimal(12, 2)
+  minPurchase Decimal?    @db.Decimal(12, 2)
+  buyerRole   Role?
+  categoryId  String?
+  provinceId  String?
+  validFrom   DateTime
+  validUntil  DateTime
+  isActive    Boolean     @default(true)
+  createdBy   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  category    Category?   @relation(fields: [categoryId], references: [id])
+  province    Province?   @relation(fields: [provinceId], references: [id])
+  creator     UserProfile @relation(fields: [createdBy], references: [id])
+
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+  @@map("promotions")
+}
+
+
+
+enum ProductStockType {
+  IN_STOCK
+  ON_DEMAND
+  PRE_ORDER
+}
+
+enum ProductVisibility {
+  ALL
+  MAYORISTA_ONLY
+  MINORISTA_ONLY
+}
+
+enum SupplierType {
+  FABRICA
+  MAYORISTA
+}
+
+model DealReservation {
+  id         String            @id @default(uuid())
+  dealId     String
+  retailerId String
+  quantity   Int
+  status     ReservationStatus @default(PENDING)
+  orderId    String?           @unique
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  deal     FlashDeal   @relation(fields: [dealId], references: [id])
+  retailer UserProfile @relation("RetailerReservations", fields: [retailerId], references: [id])
+  order    Order?      @relation(fields: [orderId], references: [id])
+
+  @@map("deal_reservations")
+}
+
+model AdSlot {
+  id         String       @id @default(uuid())
+  dealId     String       @unique
+  slotType   DealSlotType @default(SECONDARY)
+  date       DateTime
+  categoryId String
+  status     AdSlotStatus @default(RESERVED)
+  cost       Decimal      @db.Decimal(10, 2)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  deal     FlashDeal @relation(fields: [dealId], references: [id])
+  category Category  @relation(fields: [categoryId], references: [id])
+
+  @@map("ad_slots")
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum DealSlotType {
+  PREMIUM
+  SECONDARY
+}
+
+enum AdSlotStatus {
+  RESERVED
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+// === MODELOS NUEVOS - FASES 1 & 2 (GEOLOCALIZACIÓN Y CRÉDITOS) ===
+
+model Country {
+  id             Int           @id @default(autoincrement())
+  code           String        @unique // "AR", "BO"
+  name           String        // "Argentina", "Bolivia"
+  currencyCode   String        // "ARS", "BOB"
+  currencySymbol String        // "$", "Bs"
+  phonePrefix    String        // "+54", "+591"
+  active         Boolean       @default(true)
+  cities         City[]
+  users          UserProfile[]
+  createdAt      DateTime      @default(now())
+
+  @@map("countries")
+}
+
+model CreditRule {
+  id           Int                 @id @default(autoincrement())
+  action       String              @unique // "whatsapp_appearance", "flash_deal", "featured_top3", "broadcast"
+  costCredits  Int                 // 3, 5, 5, 15
+  description  String
+  active       Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  transactions CreditTransaction[]
+
+  @@map("credit_rules")
+}
+
+model CreditTransaction {
+  id           Int         @id @default(autoincrement())
+  userId       String
+  user         UserProfile @relation(fields: [userId], references: [id])
+  ruleId       Int?
+  creditRule   CreditRule? @relation(fields: [ruleId], references: [id])
+  amount       Int         // positivo = ingreso, negativo = consumo
+  balanceAfter Int         // saldo despues de la transaccion
+  type         String      // "purchase", "admin_grant", "welcome_bonus", "consumption", "daily_cap_refund"
+  description  String
+  metadata     Json?       // {offerId, action, etc.}
+  createdAt    DateTime    @default(now())
+
+  @@index([userId, createdAt])  // Para getBalance y historial
+  @@index([userId, type, createdAt])  // Para daily cap check
+  @@map("credit_transactions")
+}
+
+model CreditPackage {
+  id           Int              @id @default(autoincrement())
+  name         String           // "Basico", "Estandar", "Premium"
+  credits      Int              // 150, 500, 1200
+  priceARS     Int              // precio en pesos argentinos
+  active       Boolean          @default(true)
+  sortOrder    Int              @default(0)
+  bonusCredits Int?             // creditos extra por promocion
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  purchases    CreditPurchase[]
+
+  @@map("credit_packages")
+}
+
+model CreditPurchase {
+  id            Int           @id @default(autoincrement())
+  userId        String
+  user          UserProfile   @relation("UserPurchases", fields: [userId], references: [id])
+  packageId     Int
+  package       CreditPackage @relation(fields: [packageId], references: [id])
+  credits       Int           // creditos comprados
+  priceARS      Int           // precio pagado
+  status        String        @default("pending") // "pending", "approved", "rejected", "cancelled"
+  paymentMethod String        @default("transfer") // "transfer", "mercadopago"
+  proofUrl      String?       // comprobante de pago
+  approvedBy    String?       // user ID of admin
+  approver      UserProfile?  @relation("ApprovedPurchases", fields: [approvedBy], references: [id])
+  approvedAt    DateTime?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("credit_purchases")
+}
+
+model DeliveryZone {
+  id          Int         @id @default(autoincrement())
+  mayoristaId String
+  mayorista   UserProfile @relation(fields: [mayoristaId], references: [id])
+  cityId      String
+  city        City        @relation(fields: [cityId], references: [id])
+  radiusKm    Int         @default(20)
+  deliveryFee Int?        // costo de envio en ARS
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+
+  @@map("delivery_zones")
+}
+
+model UserLocation {
+  id        Int         @id @default(autoincrement())
+  userId    String
+  user      UserProfile @relation(fields: [userId], references: [id])
+  cityId    String?
+  city      City?       @relation(fields: [cityId], references: [id])
+  latitude  Float?
+  longitude Float?
+  source    String      // "gps_whatsapp", "city_command", "area_code", "manual"
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  @@map("user_locations")
+}
+
+model NearbyCity {
+  id           Int    @id @default(autoincrement())
+  cityId       String // ciudad principal
+  city         City   @relation("MainCity", fields: [cityId], references: [id])
+  nearbyCityId String // ciudad cercana
+  nearbyCity   City   @relation("NearbyCity", fields: [nearbyCityId], references: [id])
+  distanceKm   Float
+
+  @@map("nearby_cities")
+}
+
+model LocationLog {
+  id        Int         @id @default(autoincrement())
+  userId    String
+  user      UserProfile @relation(fields: [userId], references: [id])
+  cityId    String?
+  city      City?       @relation(fields: [cityId], references: [id])
+  latitude  Float?
+  longitude Float?
+  source    String      // "gps", "command", "area_code", "manual_change"
+  createdAt DateTime    @default(now())
+
+  @@map("location_logs")
+}
+
+model OfferQueue {
+  id          Int       @id @default(autoincrement())
+  userId      String
+  offerId     String?                                    // oferta asociada (si aplica)
+  credits     Int       @default(1)                    // creditos a consumir
+  reason      String                                  // motivo del consumo
+  status      String    @default("pending")             // pending | processed | failed
+  processAt   DateTime  @default(now())                // cuándo procesar
+  processed   Boolean   @default(false)
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([processed, processAt])  // Para el cron
+  @@index([userId, status])
+  @@map("offer_queue")
+}
+
+model MayoristaPage {
+  id              Int       @id @default(autoincrement())
+  userId          String    @unique
+  user            UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug            String    @unique
+  descripcion     String?   @db.Text
+  logoUrl         String?
+  coverUrl        String?
+  pedidoMinimo    Float?
+  costoEnvio      Float?
+  envioGratisDesde Float?
+  tiempoEntrega   String?   // "24-48hs", "3-5 días"
+  mediosPago           String[]  // ["efectivo", "transferencia", "mercadopago"]
+  colores              Json?     // { primario: string, secundario: string }
+  redesSociales        Json?     // { instagram: string, facebook: string, tiktok: string, website: string }
+  slugChangesThisMonth Int       @default(0)
+  isActive             Boolean   @default(true)
+  visitCount           Int       @default(0)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  followers       PageFollower[]
+  featuredOffers  Offer[]
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([slug])
+  @@index([isActive])
+  @@index([visitCount])
+  @@map("mayorista_pages")
+}
+
+model PageFollower {
+  id         Int      @id @default(autoincrement())
+  pageId     Int
+  page       MayoristaPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  followerId String
+  follower   UserProfile @relation(fields: [followerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([pageId, followerId])
+  @@index([followerId])
+  @@map("page_followers")
+}
+
+model WhatsAppMessageQueue {
+  id          String    @id @default(uuid())
+  to          String
+  body        String
+  type        String    @default("text") // "text", "template", "interactive"
+  status      String    @default("pending") // "pending", "processing", "sent", "failed"
+  priority    Int       @default(0)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  lastAttempt DateTime?
+  error       String?
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("whatsapp_message_queue")
+}
+
+model WhatsAppInbound {
+  id            String   @id @default(uuid())
+  metaMessageId String   @unique @map("meta_message_id")
+  from          String
+  body          String
+  processed     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("whatsapp_inbound")
+}
+
+model AuditLog {
+  id           String       @id @default(cuid())
+  userId       String?      // null si es acción anónima
+  userRole     String?      // MAYORISTA, MINORISTA, ADMIN
+  action       String       // CREATE_OFFER, UPDATE_STOCK, CANCEL_ORDER, LOGIN, etc.
+  resourceType String?      // Offer, Product, Order, User
+  resourceId   String?      // ID del recurso afectado
+  ip           String?      // IP del request
+  userAgent    String?      // User-Agent del navegador
+  metadata     Json?        // Datos adicionales flexibles (before/after values, etc.)
+  createdAt    DateTime     @default(now())
+
+  user         UserProfile? @relation("UserAuditLogs", fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+

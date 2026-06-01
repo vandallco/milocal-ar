@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /mayorista/
+Disallow: /fabrica/
+Disallow: /minorista/
+
+Sitemap: https://milocal.ar/sitemap.xml

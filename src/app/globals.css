@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+@theme {
+  /* === Compatibilidad con variables Racing Club (no romper nada existente) === */
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-light-racing: var(--light-racing);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+
+  /* === Tokens Fase 7: Paleta primaria MiLocal.ar === */
+  --color-brand-900: #001B3D;
+  --color-brand-800: #00275B;
+  --color-brand-700: #003A7D;
+  --color-brand-600: #004D9F;
+  --color-brand-500: #0060C1;
+  --color-brand-100: #7CB9E8;
+  --color-brand-50:  #D6EAFA;
+  --color-brand-10:  #F0F7FD;
+
+  /* Semantic Radii */
+  --radius-card: 2rem;
+  --radius-modal: 2.5rem;
+  --radius-hero: 3rem;
+  --radius-panel: 3.5rem;
+}
+
+@layer base {
+  :root {
+    /* Racing Club Celeste y Blanco */
+    --primary: #4A90B8;       /* Azul Racing */
+    --accent: #7BB3D9;        /* Celeste Racing */
+    --light-racing: #D6EBF7;  /* Celeste Claro */
+    --background: #F8FAFC;    /* Slate 50 */
+    --foreground: #0F172A;    /* Slate 900 */
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    /* Transicín de p�gina suave */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-xl;
+  }
+  
+  .glass-dark {
+    @apply bg-slate-900/80 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+  }
+
+  .naranjax-glow {
+    box-shadow: 0 0 20px rgba(255, 92, 57, 0.4);
+  }
+
+  .text-naranjax-glow {
+    text-shadow: 0 0 15px rgba(255, 92, 57, 0.5);
+  }
+
+  /* Semantic Radius Utilities */
+  .rounded-card { border-radius: var(--radius-card); }
+  .rounded-modal { border-radius: var(--radius-modal); }
+  .rounded-hero { border-radius: var(--radius-hero); }
+  .rounded-panel { border-radius: var(--radius-panel); }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .gradient-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.2) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+  .animate-bounce-subtle {
+    animation: bounce-subtle 2s ease-in-out infinite;
+  }
+
+  /* === Fase 7: Sombras tok�n === */
+  .shadow-card {
+    box-shadow: 0 1px 3px rgba(0, 39, 91, 0.06), 0 1px 2px rgba(0, 39, 91, 0.04);
+  }
+  .shadow-card-hover {
+    box-shadow: 0 4px 12px rgba(0, 39, 91, 0.10), 0 2px 4px rgba(0, 39, 91, 0.06);
+  }
+
+  /* === Fase 7: Hover lift === */
+  .hover-lift {
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 39, 91, 0.10), 0 2px 4px rgba(0, 39, 91, 0.06);
+  }
+
+  /* === Fase 7: Focus ring consistente === */
+  .focus-ring {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #7CB9E8;
+  }
+
+  /* === Fase 7: Animaciones de entrada === */
+  .animate-fade-in {
+    animation: fadeIn 200ms ease-out forwards;
+  }
+  .animate-fade-up {
+    animation: fadeUp 250ms ease-out forwards;
+  }
+  .animate-scale-in {
+    animation: scaleIn 200ms ease-out forwards;
+  }
+  .animate-slide-in-bottom {
+    animation: slideInBottom 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  /* === Fase 7: Shimmer mejorado para skeletons === */
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      #f1f5f9 0%,
+      #e2e8f0 40%,
+      #f1f5f9 80%
+    );
+    background-size: 400% 100%;
+    animation: skeletonShimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* === Fase 7: Keyframes de entrada === */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInBottom {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skeletonShimmer {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 20px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* === PWA: Safe Area Insets para iOS === */
+@supports (padding: env(safe-area-inset-top)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* === PWA: Standalone mode adjustments === */
+@media all and (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Safe areas para iOS */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Viewport correcto para iOS */
+@supports (height: 100dvh) {
+  .h-screen-safe {
+    height: 100dvh;
+  }
+}
+
+/* Ocultar scrollbar horizontal en tab bars */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
