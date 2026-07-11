@@ -69,3 +69,28 @@ docs/             # Documentación técnica
 ## Despliegue
 
 Ver `INSTRUCCIONES_POST_DEPLOY.md` para la guía completa de deploy en Vercel + Supabase.
+
+## 🔒 Seguridad
+
+Este proyecto pasó por una revisión de seguridad dedicada (los fixes están marcados
+como `FIX-48` en el código). Medidas implementadas:
+
+### Autenticación y autorización
+- **MFA (autenticación multifactor)** en el flujo de acceso (`setup-mfa` / `verify-mfa`).
+- **Control de acceso por roles (RBAC)** vía `requireRole()` en cada Server Action sensible.
+- **Row Level Security (RLS)** en Supabase, versionada en `supabase/migrations/`
+  (`enable_rls.sql`, `phase3_rls_fix.sql`). La autorización se aplica en la base, no solo en la app.
+
+### Cabeceras HTTP de seguridad (`next.config.ts`)
+- **Content-Security-Policy** con allowlist explícita y `frame-ancestors 'self'` (anti-clickjacking).
+- **HSTS** (`max-age` 1 año, `includeSubDomains`, `preload`) — fuerza HTTPS.
+- `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` estricta.
+- **Permissions-Policy** que deshabilita cámara, micrófono, USB y Bluetooth (menor superficie de ataque).
+
+### Validación y resiliencia
+- **Validación de input con Zod** en las Server Actions (rechazo de datos malformados en el servidor).
+- **Rate limiting** (Upstash) en acciones sensibles y en el webhook de pagos (anti fuerza bruta / abuso).
+- **Registro de auditoría** de acciones administrativas, con acceso restringido por rol.
+- **Secretos por variables de entorno** (nada hardcodeado) y **monitoreo de errores** con Sentry.
+
+> Sección documentada por el autor como parte de su formación en ciberseguridad (perfil SOC / Blue Team).
